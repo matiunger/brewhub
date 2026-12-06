@@ -16,4 +16,4 @@ The logic lives in `scripts/sync-wiki.mjs` (also run by `scripts/deploy.sh` on t
    - Delete DB pages whose file was removed: `npm run wiki:sync -- --prune` (only deletes pages not edited in the app).
 3. Run `npm run wiki:sync` and print the summary.
 
-For production: edits go through git (`commit` → `push` → `npm run deploy`, which syncs on the server). App edits made in prod are pulled with `npm run wiki:pull:prod`.
+For production: edits go through git (`commit` → `push` to `main`; the deploy syncs the wiki on the server — ask the user before pushing). App edits made in prod are pulled with `npm run wiki:pull:prod`.
