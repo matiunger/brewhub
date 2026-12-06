@@ -94,7 +94,7 @@ Production uses its own `.env` with an absolute path outside the repo (never the
 - `wiki/**/*.md` in git is the source of truth. `npm run wiki:sync` (`scripts/sync-wiki.mjs`) upserts files into `WikiPage`.
 - `WikiPage.syncedHash` = sha256 of content at last sync. Content ≠ hash → page was edited in the app (UI/MCP); sync won't overwrite it (exit 2) unless `--force`.
 - `npm run wiki:pull` / `wiki:pull:prod` writes app-edited pages back to `wiki/` for review + commit.
-- `npm run deploy` → ssh to the server and runs `scripts/deploy.sh` (DB backup, pull, build, `prisma db push`, wiki sync, pm2 reload).
+- Deploy = push to `main` → `.github/workflows/deploy.yml` (Tailscale + rsync to `/var/www/brewhub/prod`) → `scripts/deploy.sh` on the server (DB backup, build, `prisma db push`, wiki sync, pm2 via `ecosystem.config.js`).
 
 ## Adding a New Feature
 1. Update `prisma/schema.prisma` if data model changes, then run `npx prisma generate`.

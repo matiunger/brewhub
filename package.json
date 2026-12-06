@@ -9,8 +9,7 @@
     "lint": "eslint",
     "wiki:sync": "node scripts/sync-wiki.mjs",
     "wiki:pull": "node scripts/wiki-pull.mjs",
-    "wiki:pull:prod": "ssh mungervps \"cd /var/www/brewhub && node scripts/wiki-pull.mjs --dump\" | node scripts/wiki-pull.mjs --write",
-    "deploy": "ssh mungervps \"cd /var/www/brewhub && ./scripts/deploy.sh\""
+    "wiki:pull:prod": "ssh mungervps \"cd /var/www/brewhub/prod && node scripts/wiki-pull.mjs --dump\" | node scripts/wiki-pull.mjs --write"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
