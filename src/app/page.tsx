@@ -76,6 +76,31 @@ function computeDisplayValues(batch: BatchWithRelations): DisplayValues {
   };
 }
 
+function ScoreBadge({ tastings, fallback = null }: { tastings: { totalScore: number | null }[]; fallback?: React.ReactNode }) {
+  const scores = tastings.map((t) => t.totalScore).filter((s): s is number => s != null);
+  if (scores.length === 0) return <>{fallback}</>;
+  const best = Math.max(...scores);
+  // BJCP bands: Outstanding 45+, Excellent 38+, Very Good 30+, Good 21+, Fair 14+, Problematic <14
+  const color =
+    best >= 45 ? "bg-emerald-200 text-emerald-900"
+    : best >= 38 ? "bg-green-100 text-green-800"
+    : best >= 30 ? "bg-lime-100 text-lime-800"
+    : best >= 21 ? "bg-yellow-100 text-yellow-800"
+    : best >= 14 ? "bg-orange-100 text-orange-800"
+    : "bg-red-100 text-red-800";
+  return <span className={cn("inline-block px-1.5 py-0.5 rounded text-xs font-semibold tabular-nums", color)}>{best.toFixed(1)}</span>;
+}
+
+const MOBILE_SORTS: { key: SortKey; label: string }[] = [
+  { key: "brewDate", label: "Date" },
+  { key: "name", label: "Name" },
+  { key: "abv", label: "ABV" },
+  { key: "og", label: "OG" },
+  { key: "ibu", label: "IBU" },
+  { key: "srm", label: "SRM" },
+  { key: "score", label: "Score" },
+];
+
 type SortKey = "name" | "style" | "brewDate" | "og" | "ibu" | "srm" | "abv" | "score";
 
 function buildUrl(params: Record<string, string | undefined>): string {
@@ -146,17 +171,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Batches</h1>
         <div className="flex gap-2">
-          <ImportBeerJsonButton />
+          <div className="hidden sm:block">
+            <ImportBeerJsonButton />
+          </div>
           <Link href="/batches/new">
             <Button>+ New Batch</Button>
           </Link>
         </div>
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-2 sm:gap-4">
         <Link
           href="/"
-          className={`px-4 py-2 rounded-md text-sm font-medium ${
+          className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-md text-sm font-medium ${
             !typeFilter && !draftFilter
               ? "bg-primary text-primary-foreground"
               : "bg-muted hover:bg-muted/80"
@@ -166,7 +193,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </Link>
         <Link
           href="/?draft=false"
-          className={`px-4 py-2 rounded-md text-sm font-medium ${
+          className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-md text-sm font-medium ${
             draftFilter === "false"
               ? "bg-primary text-primary-foreground"
               : "bg-muted hover:bg-muted/80"
@@ -176,7 +203,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </Link>
         <Link
           href="/?draft=true"
-          className={`px-4 py-2 rounded-md text-sm font-medium ${
+          className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-md text-sm font-medium ${
             draftFilter === "true"
               ? "bg-primary text-primary-foreground"
               : "bg-muted hover:bg-muted/80"
@@ -184,12 +211,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         >
           Drafts
         </Link>
-        <div className="border-l mx-2" />
+        <div className="hidden border-l mx-2 sm:block" />
         {["beer", "cider", "hopwater", "other"].map((t) => (
           <Link
             key={t}
             href={`/?type=${t}${draftFilter ? `&draft=${draftFilter}` : ""}`}
-            className={`px-4 py-2 rounded-md text-sm font-medium ${
+            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-md text-sm font-medium ${
               typeFilter === t
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted hover:bg-muted/80"
@@ -200,7 +227,79 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         ))}
       </div>
 
-      <div className="rounded-lg border overflow-hidden">
+      {/* Mobile: card list */}
+      <div className="space-y-2 sm:hidden">
+        <div className="-mx-3 flex items-center gap-1.5 overflow-x-auto px-3 pb-1 text-xs">
+          <span className="shrink-0 text-muted-foreground">Sort:</span>
+          {MOBILE_SORTS.map(({ key, label }) => {
+            const isActive = sort === key;
+            const nextOrder = isActive ? (order === "asc" ? "desc" : "asc") : key === "name" ? "asc" : "desc";
+            return (
+              <Link
+                key={key}
+                href={buildUrl({ type: typeFilter, draft: draftFilter, sort: key, order: nextOrder })}
+                className={cn(
+                  "shrink-0 rounded-full border px-2.5 py-1 font-medium",
+                  isActive ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground"
+                )}
+              >
+                {label}{isActive ? (order === "asc" ? " ↑" : " ↓") : ""}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="divide-y rounded-lg border">
+          {sorted.map((batch) => {
+            const dv = displayMap.get(batch.id)!;
+            const stats = [
+              dv.og ? `OG ${dv.og.toFixed(0)}` : null,
+              dv.abv != null ? `${dv.abv.toFixed(1)}%` : null,
+              dv.ibu ? `${Math.round(dv.ibu)} IBU` : null,
+              dv.srm ? `${dv.srm.toFixed(1)} SRM` : null,
+            ].filter(Boolean);
+            return (
+              <Link
+                key={batch.id}
+                href={`/batches/${batch.id}`}
+                className="flex items-start gap-3 px-3 py-3 transition-colors active:bg-muted"
+              >
+                <span
+                  className="mt-1 block h-4 w-4 shrink-0 rounded-full border border-black/10"
+                  style={{ backgroundColor: srmToColor(dv.srm) }}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-medium">{batch.name}</span>
+                    {batch.draft && (
+                      <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold leading-tight bg-amber-100 text-amber-700">
+                        Draft
+                      </span>
+                    )}
+                    <span className="ml-auto shrink-0">
+                      <ScoreBadge tastings={batch.tastings} />
+                    </span>
+                  </div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {[batch.style, batch.brewDate?.toLocaleDateString("en-GB", { timeZone: "UTC" })].filter(Boolean).join(" · ") || "—"}
+                  </div>
+                  {stats.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-x-3 text-xs tabular-nums text-muted-foreground">
+                      {stats.map((t) => <span key={t}>{t}</span>)}
+                    </div>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+          {sorted.length === 0 && (
+            <div className="px-4 py-12 text-center text-sm text-muted-foreground">No batches found</div>
+          )}
+        </div>
+      </div>
+
+      {/* Tablet & desktop: table */}
+      <div className="hidden rounded-lg border overflow-x-auto sm:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wide">
@@ -259,20 +358,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     {dv.abv != null ? dv.abv.toFixed(1) + "%" : <span className="opacity-40">—</span>}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    {(() => {
-                      const scores = batch.tastings.map((t) => t.totalScore).filter((s): s is number => s != null);
-                      const best = scores.length > 0 ? Math.max(...scores) : null;
-                      if (best == null) return <span className="opacity-40">—</span>;
-                      // BJCP bands: Outstanding 45+, Excellent 38+, Very Good 30+, Good 21+, Fair 14+, Problematic <14
-                      const color =
-                        best >= 45 ? "bg-emerald-200 text-emerald-900"
-                        : best >= 38 ? "bg-green-100 text-green-800"
-                        : best >= 30 ? "bg-lime-100 text-lime-800"
-                        : best >= 21 ? "bg-yellow-100 text-yellow-800"
-                        : best >= 14 ? "bg-orange-100 text-orange-800"
-                        : "bg-red-100 text-red-800";
-                      return <span className={cn("inline-block px-1.5 py-0.5 rounded text-xs font-semibold tabular-nums", color)}>{best.toFixed(1)}</span>;
-                    })()}
+                    <ScoreBadge tastings={batch.tastings} fallback={<span className="opacity-40">—</span>} />
                   </td>
                 </tr>
               );

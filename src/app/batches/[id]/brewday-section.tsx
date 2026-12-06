@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { CollapsibleCard } from "./collapsible-card";
+import { FermentationLogMobile } from "./fermentation-log-mobile";
 import {
   type BrewdayData,
   type MashData,
@@ -196,7 +197,7 @@ function FermentationSection({
   fermentation: FermentationData;
   setFermentation: (key: keyof FermentationData, val: string | number | boolean | null) => void;
   patchFermentation: (patch: Partial<FermentationData>) => void;
-  addStep: () => void;
+  addStep: (init?: Partial<FermentationStep>) => string;
   removeStep: (id: string) => void;
   setStep: (id: string, key: keyof FermentationStep, val: string | number | null) => void;
   ogGL: number | null;
@@ -411,8 +412,17 @@ function FermentationSection({
           </FieldGroup>
         </div>
 
-        {/* Follow-up table */}
-        <div className="border rounded-lg overflow-x-auto">
+        {/* Follow-up: reading list on mobile, table from md up */}
+        <div className="md:hidden">
+          <FermentationLogMobile
+            steps={fermentation.steps}
+            pitchingDefault={brewDateDefault}
+            setStep={setStep}
+            addStep={addStep}
+            removeStep={removeStep}
+          />
+        </div>
+        <div className="hidden border rounded-lg overflow-x-auto md:block">
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="border-b bg-muted/40">
@@ -501,7 +511,7 @@ function FermentationSection({
             </tbody>
           </table>
           <div className="px-2 py-1 border-t">
-            <Button type="button" variant="outline" size="sm" onClick={addStep} className="h-6 text-xs px-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => addStep()} className="h-6 text-xs px-2">
               <Plus className="h-3 w-3 mr-1" /> Add step
             </Button>
           </div>
@@ -999,9 +1009,11 @@ export function BrewdaySection({
     [fermentation, updateBrewday]
   );
 
-  const addFermentationStep = useCallback(() => {
-    const newStep: FermentationStep = { id: crypto.randomUUID(), dateTime: null, volumeL: null, densityGL: null, ph: null, tempC: null, pressureBar: null, bubbleIntervalSec: null, notes: null };
+  const addFermentationStep = useCallback((init?: Partial<FermentationStep>) => {
+    const id = crypto.randomUUID();
+    const newStep: FermentationStep = { dateTime: null, volumeL: null, densityGL: null, ph: null, tempC: null, pressureBar: null, bubbleIntervalSec: null, notes: null, ...init, id };
     updateBrewday("fermentation", { ...fermentation, steps: [...fermentation.steps, newStep] });
+    return id;
   }, [fermentation, updateBrewday]);
 
   const removeFermentationStep = useCallback((id: string) => {
@@ -1410,7 +1422,7 @@ export function BrewdaySection({
 
           {/* General */}
           <div className="space-y-3">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <FieldGroup label="Heat water time">
                 <TimeInput value={mash.general.heatWaterTime} onChange={(v) => setMashGeneral("heatWaterTime", v)} />
               </FieldGroup>
@@ -1439,6 +1451,7 @@ export function BrewdaySection({
 
           {/* Mash steps */}
           <div className="space-y-2">
+            <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b">
@@ -1463,7 +1476,7 @@ export function BrewdaySection({
                   return (
                     <tr key={step.id} className="border-b last:border-0">
                       <td className="py-1 pr-2">
-                        <TimeInput value={step.time} onChange={(v) => setMashStep(step.id, "time", v)} className="w-44" />
+                        <TimeInput value={step.time} onChange={(v) => setMashStep(step.id, "time", v)} className="w-28 sm:w-44" />
                       </td>
                       <td className="py-1 px-2 tabular-nums text-muted-foreground">
                         {minVal != null ? minVal : "—"}
@@ -1504,6 +1517,7 @@ export function BrewdaySection({
                 })}
               </tbody>
             </table>
+            </div>
             <Button type="button" variant="outline" size="sm" onClick={addMashStep} className="h-7 text-xs">
               <Plus className="h-3.5 w-3.5 mr-1" /> Add step
             </Button>
@@ -1694,6 +1708,7 @@ export function BrewdaySection({
 
           <div>
             <div className="border rounded-lg p-3 space-y-2">
+              <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="border-b">
@@ -1746,7 +1761,7 @@ export function BrewdaySection({
                       <tr key={entry.id} className="border-b last:border-0">
                         <td className="py-1 pr-2 text-muted-foreground whitespace-nowrap">{label}</td>
                         <td className="py-1 px-2">
-                          <TimeInput value={entry.time} onChange={(v) => setBoilEntry(entry.id, "time", v)} className="w-36" />
+                          <TimeInput value={entry.time} onChange={(v) => setBoilEntry(entry.id, "time", v)} className="w-28 sm:w-36" />
                         </td>
                         <td className="py-1 px-2 tabular-nums text-muted-foreground">
                           {!isStart && stepMin != null ? stepMin : ""}
@@ -1802,6 +1817,7 @@ export function BrewdaySection({
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
 
@@ -2000,7 +2016,7 @@ export function BrewdaySection({
 
               {/* Keg list */}
               {kegList.length > 0 && (
-                <div className="border rounded-md overflow-hidden">
+                <div className="border rounded-md overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40">
@@ -2122,12 +2138,12 @@ export function BrewdaySection({
       {/* ---- LAGERING ---- */}
       <CollapsibleCard id="section-bdLagering" title="Lagering" icon={<Barrel className="h-4 w-4" />} open={openLagering} onToggle={onToggleLagering}>
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-2">
               <Checkbox checked={lagering.gelatinCheck} onCheckedChange={(v) => setLagering("gelatinCheck", v === true)} />
               <span className="text-sm whitespace-nowrap">Gelatin:</span>
               <NumInput value={gelatinaVolL} onChange={setGelatinaVolL} placeholder="L" className="w-16" />
-              <span className="text-xs text-muted-foreground">L →</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap">L →</span>
               <span className="text-xs font-medium">
                 {gelatinaVolL != null ? `${(gelatinaVolL * 3 / 20).toFixed(1)} g` : "—"}
               </span>

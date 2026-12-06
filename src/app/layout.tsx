@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -21,8 +21,15 @@ const windsor = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "BrewHub - Brewing Management",
+  title: "BrewHub · Munger Brewing",
   description: "Manage your beer, cider, and other brewing batches",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Stops iOS Safari from zooming in when focusing small inputs (pinch-zoom still works on iOS).
+  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -35,10 +42,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${windsor.variable} antialiased`}
       >
-        <div className="flex h-svh overflow-hidden">
+        <div className="flex h-svh flex-col overflow-hidden md:flex-row">
           <Sidebar />
           <main className="min-h-0 min-w-0 flex-1 overflow-auto">
-            <div className="p-6">
+            <div className="p-3 sm:p-4 md:p-6">
               {children}
             </div>
           </main>

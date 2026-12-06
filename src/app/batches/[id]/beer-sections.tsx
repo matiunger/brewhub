@@ -1034,10 +1034,10 @@ export function BeerSections({
       <nav
         ref={sectionNavRef}
         aria-label="Batch sections"
-        className="sticky top-0 z-40 -mx-6 border-b bg-background/95 px-6 py-1.5 shadow-sm backdrop-blur-sm"
+        className="sticky top-0 z-40 -mx-3 border-b bg-background/95 px-3 py-1.5 shadow-sm backdrop-blur-sm sm:-mx-4 sm:px-4 md:-mx-6 md:px-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <div role="tablist" aria-label="Batch views" className="flex items-center gap-1">
+        <div className="flex flex-col gap-1.5">
+          <div role="tablist" aria-label="Batch views" className="flex w-full gap-0.5 rounded-lg bg-muted p-[3px]">
             {BATCH_TABS.map((t) => {
               const TabIcon = t.icon;
               const active = tab === t.key;
@@ -1049,17 +1049,17 @@ export function BeerSections({
                   aria-selected={active}
                   onClick={() => selectTab(t.key)}
                   className={cn(
-                    "flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors",
-                    active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    "flex h-8 min-w-0 flex-auto items-center justify-center gap-1.5 rounded-md px-1.5 text-xs font-medium whitespace-nowrap transition-all sm:px-3 sm:text-sm",
+                    active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <TabIcon className="h-4 w-4" />
-                  {t.label}
+                  <TabIcon className="hidden h-4 w-4 shrink-0 sm:block" />
+                  <span className="truncate">{t.label}</span>
                 </button>
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-0.5">
+          <div className="flex flex-wrap items-center gap-0.5 md:justify-end">
             {tabNavItems.map((item, i) => {
               const Icon = item.icon;
               const tipPos =
@@ -1428,6 +1428,7 @@ export function BeerSections({
         }
       >
         {grainRows.length > 0 ? (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-muted-foreground text-xs">
@@ -1575,6 +1576,7 @@ export function BeerSections({
                 </tr>
               </tbody>
             </table>
+            </div>
         ) : (
           <p className="text-muted-foreground text-center py-4">No fermentables added yet</p>
         )}
@@ -1652,6 +1654,7 @@ export function BeerSections({
       >
         {hopRows.length > 0 ? (
           <>
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-muted-foreground text-xs">
@@ -1785,6 +1788,7 @@ export function BeerSections({
               })}
             </tbody>
           </table>
+          </div>
           <div className="mt-2 pt-2 border-t flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <span className="relative">
               <span className="text-muted-foreground">
@@ -1887,6 +1891,7 @@ export function BeerSections({
         }
       >
         {yeastRows.length > 0 ? (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-muted-foreground text-xs">
@@ -2064,6 +2069,7 @@ export function BeerSections({
               })}
             </tbody>
           </table>
+          </div>
         ) : (
           <p className="text-muted-foreground text-center py-4">No cultures added yet</p>
         )}
@@ -3238,14 +3244,14 @@ export function BeerSections({
 
               <p className="text-sm font-medium text-muted-foreground">Salt Additions</p>
               <div className="space-y-2">
-                <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                  <div className="w-44 shrink-0" />
-                  <div className="w-24 shrink-0" />
-                  <span className="shrink-0">g/L</span>
-                  <div className="flex gap-4 min-w-0">
-                    <span className="w-20 text-right font-medium">Mash</span>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground sm:gap-3">
+                  <div className="w-28 shrink-0 sm:w-44" />
+                  <div className="w-16 shrink-0 sm:w-24 sm:text-transparent">g/L</div>
+                  <span className="hidden shrink-0 sm:inline">g/L</span>
+                  <div className="flex gap-2 min-w-0 sm:gap-4">
+                    <span className="w-12 text-right font-medium sm:w-20">Mash</span>
                     {wv.spargeWater > 0 && (
-                      <span className="w-20 text-right font-medium">Sparge</span>
+                      <span className="w-12 text-right font-medium sm:w-20">Sparge</span>
                     )}
                   </div>
                 </div>
@@ -3255,10 +3261,10 @@ export function BeerSections({
                   const spargeGrams = gl * wv.spargeWater;
 
                   return (
-                    <div key={key} className="flex items-center gap-3">
-                      <div className="w-44 shrink-0">
+                    <div key={key} className="flex items-center gap-2 sm:gap-3">
+                      <div className="w-28 shrink-0 sm:w-44">
                         <span className="text-sm font-medium">{name}</span>
-                        <span className="text-xs text-muted-foreground ml-1.5">{formula}</span>
+                        <span className="hidden text-xs text-muted-foreground ml-1.5 sm:inline">{formula}</span>
                       </div>
                       <Input
                         type="text"
@@ -3272,13 +3278,13 @@ export function BeerSections({
                           setSalts((prev) => ({ ...prev, [key]: val }));
                           scheduleSaltSave();
                         }}
-                        className="w-24 h-7 text-sm shrink-0"
+                        className="w-16 h-7 text-sm shrink-0 sm:w-24"
                       />
-                      <span className="text-xs text-muted-foreground shrink-0">g/L</span>
-                      <div className="flex gap-4 text-xs text-muted-foreground min-w-0">
-                        <span className="w-20 text-right">{mashGrams > 0 ? `${mashGrams.toFixed(1)} g` : ""}</span>
+                      <span className="hidden text-xs text-muted-foreground shrink-0 sm:inline">g/L</span>
+                      <div className="flex gap-2 text-xs text-muted-foreground min-w-0 sm:gap-4">
+                        <span className="w-12 text-right sm:w-20">{mashGrams > 0 ? `${mashGrams.toFixed(1)} g` : ""}</span>
                         {wv.spargeWater > 0 && (
-                          <span className="w-20 text-right">{spargeGrams > 0 ? `${spargeGrams.toFixed(1)} g` : ""}</span>
+                          <span className="w-12 text-right sm:w-20">{spargeGrams > 0 ? `${spargeGrams.toFixed(1)} g` : ""}</span>
                         )}
                       </div>
                     </div>
@@ -3290,9 +3296,9 @@ export function BeerSections({
                 <div className="pt-4 border-t space-y-3">
                   <p className="text-sm font-medium text-muted-foreground">Acid Addition</p>
                   <div className="flex items-center gap-3">
-                    <span className="w-44 text-sm shrink-0">Acid type</span>
+                    <span className="w-36 text-sm shrink-0 sm:w-44">Acid type</span>
                     <Select value={acidType} onValueChange={(v) => { setAcidType(v as AcidType); setAcidAmount(""); scheduleAcidSave(); }}>
-                      <SelectTrigger className="w-40 h-7 text-sm">
+                      <SelectTrigger className="w-36 h-7 text-sm sm:w-40">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -3303,7 +3309,7 @@ export function BeerSections({
                     </Select>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="w-44 text-sm shrink-0">Amount</span>
+                    <span className="w-36 text-sm shrink-0 sm:w-44">Amount</span>
                     <div className="flex items-center gap-1.5">
                       <NumberInput
                         min="0"
@@ -3317,17 +3323,17 @@ export function BeerSections({
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="w-44 text-sm shrink-0 text-muted-foreground">Est. mash pH</span>
+                    <span className="w-36 text-sm shrink-0 sm:w-44 text-muted-foreground">Est. mash pH</span>
                     <span className="text-sm tabular-nums font-medium">{acidCalc.mash.estimatedMashPh.toFixed(2)}</span>
                   </div>
                   {parseFloat(acidAmount) > 0 && (
                     <>
                       <div className="flex items-center gap-3">
-                        <span className="w-44 text-sm shrink-0 text-muted-foreground">Est. final mash pH</span>
+                        <span className="w-36 text-sm shrink-0 sm:w-44 text-muted-foreground">Est. final mash pH</span>
                         <span className="text-sm tabular-nums font-medium">{acidCalc.mash.finalMashPh.toFixed(2)}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="w-44 text-sm shrink-0 text-muted-foreground">Diff to target</span>
+                        <span className="w-36 text-sm shrink-0 sm:w-44 text-muted-foreground">Diff to target</span>
                         <span className={`text-sm tabular-nums font-medium ${Math.abs(acidCalc.mash.phDiff) < 0.05 ? "text-green-600" : acidCalc.mash.phDiff > 0 ? "text-amber-600" : "text-blue-600"}`}>
                           {acidCalc.mash.phDiff > 0 ? "+" : ""}{acidCalc.mash.phDiff.toFixed(2)}
                         </span>
@@ -3337,7 +3343,7 @@ export function BeerSections({
                   {acidCalc.sparge != null && (
                     <>
                       <div className="flex items-center gap-3">
-                        <span className="w-44 text-sm shrink-0 text-muted-foreground">Sparge acid needed</span>
+                        <span className="w-36 text-sm shrink-0 sm:w-44 text-muted-foreground">Sparge acid needed</span>
                         {acidCalc.sparge.startingAlkalinityPpm < 25 ? (
                           <span className="text-sm text-muted-foreground italic">none needed</span>
                         ) : (
@@ -3360,7 +3366,7 @@ export function BeerSections({
         <div className="mt-4 pt-4 border-t space-y-3">
           <p className="text-sm font-medium text-muted-foreground">Total Dissolved Solids</p>
           <div className="flex items-center gap-3">
-            <span className="w-44 text-sm shrink-0">Source Water TDS</span>
+            <span className="w-36 text-sm shrink-0 sm:w-44">Source Water TDS</span>
             <div className="flex items-center gap-1.5">
               <NumberInput
                 min="0"
@@ -3374,7 +3380,7 @@ export function BeerSections({
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="w-44 text-sm shrink-0">Final Water TDS</span>
+            <span className="w-36 text-sm shrink-0 sm:w-44">Final Water TDS</span>
             <div className="flex items-center gap-1.5">
               <NumberInput
                 min="0"

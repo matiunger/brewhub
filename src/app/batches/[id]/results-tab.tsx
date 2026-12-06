@@ -272,6 +272,7 @@ export function ResultsTab({
         open={open.finalStatsOverview}
         onToggle={() => toggle("finalStatsOverview")}
       >
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-xs text-muted-foreground border-b">
@@ -338,6 +339,7 @@ export function ResultsTab({
             ))}
           </tbody>
         </table>
+        </div>
       </CollapsibleCard>
       <CollapsibleCard
         id={sectionAnchorId("finalStatsTiming")}
@@ -346,6 +348,7 @@ export function ResultsTab({
         open={open.finalStatsTiming}
         onToggle={() => toggle("finalStatsTiming")}
       >
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-xs text-muted-foreground border-b">
@@ -377,6 +380,7 @@ export function ResultsTab({
             </tfoot>
           )}
         </table>
+        </div>
 
         {(() => {
           const parseDateTime = (s: string | null): Date | null => {
@@ -405,6 +409,7 @@ export function ResultsTab({
           if (startDate == null && endDate == null) return null;
 
           return (
+            <div className="overflow-x-auto">
             <table className="w-full text-sm mt-4">
               <thead>
                 <tr className="text-xs text-muted-foreground border-b">
@@ -423,6 +428,7 @@ export function ResultsTab({
                 </tr>
               </tbody>
             </table>
+            </div>
           );
         })()}
       </CollapsibleCard>
@@ -470,6 +476,7 @@ export function ResultsTab({
         {tastings.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">No tastings logged yet.</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs text-muted-foreground border-b">
@@ -522,6 +529,7 @@ export function ResultsTab({
               })}
             </tbody>
           </table>
+          </div>
         )}
       </CollapsibleCard>
     </>

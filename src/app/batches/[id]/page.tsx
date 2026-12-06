@@ -3,6 +3,7 @@ import { type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { Pencil, Copy } from "lucide-react";
 import { DeleteBatchDialog } from "./delete-dialog";
+import { BatchActions } from "./batch-actions";
 import { BatchForm } from "./batch-form";
 import { BeerSections } from "./beer-sections";
 import { ExportBeerJsonButton } from "@/components/export-beerjson-button";
@@ -671,9 +672,9 @@ export default async function BatchPage({ params }: BatchPageProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">{batch.name}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold break-words sm:text-3xl">{batch.name}</h1>
           <div className="flex items-center gap-1.5 mt-0.5 text-sm text-muted-foreground">
             {batch.style && <span>{batch.style}</span>}
             {batch.draft && <Pencil className="h-3 w-3" />}
@@ -681,14 +682,16 @@ export default async function BatchPage({ params }: BatchPageProps) {
           </div>
         </div>
         
-        <div className="flex gap-2">
-          <ExportBeerJsonButton batchId={id} />
-          <form action={copyWithId}>
-            <Button type="submit" variant="outline" size="sm">
-              <Copy className="h-4 w-4 mr-1.5" />Copy
-            </Button>
-          </form>
-          <DeleteBatchDialog batchName={batch.name} deleteAction={deleteWithId} />
+        <div className="shrink-0">
+          <BatchActions>
+            <ExportBeerJsonButton batchId={id} />
+            <form action={copyWithId}>
+              <Button type="submit" variant="outline" size="icon" title="Copy batch" aria-label="Copy batch">
+                <Copy className="h-4 w-4" />
+              </Button>
+            </form>
+            <DeleteBatchDialog batchName={batch.name} deleteAction={deleteWithId} />
+          </BatchActions>
         </div>
       </div>
 
