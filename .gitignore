@@ -42,3 +42,7 @@ next-env.d.ts
 
 # beerjson reference
 /beerjson
+
+# local SQLite DB (dev copy; production DB lives on the server)
+/prisma/*.db
+/prisma/*.db-journal

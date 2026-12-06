@@ -87,8 +87,9 @@ Used everywhere. Never use relative paths like `../../../components/ui/button`.
 - FormData Server Actions parse fields manually (`formData.get("name") as string`).
 
 ## Environment
-`.env` sets `DATABASE_URL="file:./dev.db"`. The SQLite DB is committed (`prisma/dev.db`) for local dev only.
-Production uses its own `.env` with an absolute path outside the repo (never the committed `dev.db`).
+`.env` sets `DATABASE_URL="file:./dev.db"`. `prisma/dev.db` is a local dev copy and is **not in git** (gitignored).
+On a fresh clone, get it from prod (command under "Data" below) or create an empty one with `npx prisma db push`.
+Production uses its own `.env` with an absolute path outside the repo.
 
 ## Production & Workflow
 BrewHub is live at **https://brewhub.poinglabs.com**, private to the owner. Full setup: `deploy/SETUP.md`.
