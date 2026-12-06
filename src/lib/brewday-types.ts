@@ -5,6 +5,7 @@ export interface MashStepEntry {
   ph: number | null;
   recirculated: boolean;
   stir: boolean;
+  notes: string | null;
 }
 
 export interface FermentationStep {
@@ -237,7 +238,7 @@ export const DEFAULT_BREWDAY_DATA: BrewdayData = {
     infusionWarmUp: {},
     decoctionPulled: {},
     general: { checkWaterTaste: false, heatWaterTime: null, mashInTime: null, mashStartTime: null, targetTempC: null, mashTempC: null, mashPh: null },
-    timeline: [{ id: "initial", time: null, tempC: null, ph: null, recirculated: false, stir: false }],
+    timeline: [{ id: "initial", time: null, tempC: null, ph: null, recirculated: false, stir: false, notes: null }],
   },
   sparge: { recirculationStartTime: null, recirculationEndTime: null, spargeStartTime: null, spargeEndTime: null, firstRunningsDensity: null, firstRunningsPh: null },
   preboil: { targetVolumeL: null, targetHeightCm: null, targetDensityGL: null, volumeL: null, heightCm: null, densityGL: null, tempC: null, ph: null },
@@ -277,6 +278,7 @@ export function parseBrewdayData(raw: string | null): BrewdayData {
               ph: (e.ph as number | null) ?? null,
               recirculated: (e.recirculated as boolean) ?? false,
               stir: (e.stir as boolean) ?? false,
+              notes: (e.notes as string | null) ?? null,
             }))
           : DEFAULT_BREWDAY_DATA.mash.timeline,
       },

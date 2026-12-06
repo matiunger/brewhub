@@ -10,6 +10,7 @@ import { Plus, Trash2, FileText } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { CollapsibleCard } from "./collapsible-card";
 import {
   type BrewdayData,
@@ -889,7 +890,7 @@ export function BrewdaySection({
   const addMashStep = useCallback(() => {
     const now = new Date();
     const hora = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    const newStep: MashStepEntry = { id: crypto.randomUUID(), time: hora, tempC: null, ph: null, recirculated: false, stir: false };
+    const newStep: MashStepEntry = { id: crypto.randomUUID(), time: hora, tempC: null, ph: null, recirculated: false, stir: false, notes: null };
     updateBrewday("mash", { ...mash, timeline: [...mash.timeline, newStep] });
   }, [mash, updateBrewday]);
 
@@ -1038,6 +1039,7 @@ export function BrewdaySection({
     [bottling, updateBrewday]
   );
 
+  const [mashNotesId, setMashNotesId] = useState<string | null>(null);
   const [gelatinaVolL, setGelatinaVolL] = useState<number | null>(null);
   const [smbVolL, setSmbVolL] = useState<number | null>(null);
 
@@ -1450,6 +1452,7 @@ export function BrewdaySection({
                   </th>
                   <th className="text-center py-1 px-2 font-medium text-muted-foreground">Recirc</th>
                   <th className="text-center py-1 px-2 font-medium text-muted-foreground">Stir</th>
+                  <th className="text-center py-1 px-2 font-medium text-muted-foreground">Notes</th>
                   <th className="w-6" />
                 </tr>
               </thead>
@@ -1477,6 +1480,18 @@ export function BrewdaySection({
                       <td className="py-1 px-2 text-center">
                         <Checkbox checked={step.stir} onCheckedChange={(v) => setMashStep(step.id, "stir", v === true)} className="mx-auto" />
                       </td>
+                      <td className="py-1 px-2 text-center">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className={cn("h-6 w-6", step.notes ? "text-foreground" : "text-muted-foreground")}
+                          onClick={() => setMashNotesId(step.id)}
+                          title={step.notes ?? undefined}
+                        >
+                          <FileText className="h-3 w-3" />
+                        </Button>
+                      </td>
                       <td className="py-1 pl-1">
                         {idx > 0 && (
                           <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive" onClick={() => removeMashStep(step.id)}>
@@ -1492,6 +1507,27 @@ export function BrewdaySection({
             <Button type="button" variant="outline" size="sm" onClick={addMashStep} className="h-7 text-xs">
               <Plus className="h-3.5 w-3.5 mr-1" /> Add step
             </Button>
+            {(() => {
+              const idx = mash.timeline.findIndex((s) => s.id === mashNotesId);
+              const step = idx >= 0 ? mash.timeline[idx] : null;
+              return (
+                <Dialog open={mashNotesId != null} onOpenChange={(open) => { if (!open) setMashNotesId(null); }}>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>
+                        Notes — Mash step {idx + 1}{step?.time ? ` (${step.time})` : ""}
+                      </DialogTitle>
+                    </DialogHeader>
+                    <Textarea
+                      value={step?.notes ?? ""}
+                      onChange={(e) => step && setMashStep(step.id, "notes", e.target.value || null)}
+                      placeholder="Enter notes..."
+                      className="min-h-32"
+                    />
+                  </DialogContent>
+                </Dialog>
+              );
+            })()}
           </div>
         </div>
       </CollapsibleCard>
