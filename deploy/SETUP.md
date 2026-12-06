@@ -9,6 +9,8 @@ Deploy is the same as the other sites: push to `main` → GitHub Actions (Tailsc
 - DNS `A brewhub → 138.199.207.202`, Proxied. SSL/TLS: Full (strict).
 - Zero Trust → Access controls → Applications → `BrewHub` (self-hosted, `brewhub.poinglabs.com`), policy `Only me`.
 - Team domain: `https://poinglabs.cloudflareaccess.com` · AUD: in the app overview.
+- Second app `BrewHub ACME`: same hostname, path `.well-known/acme-challenge/*`, policy **Bypass / Everyone**.
+  Without it Access answers Let's Encrypt with its login page and certbot (and renewals) fail.
 
 ## 2. GitHub secrets
 
