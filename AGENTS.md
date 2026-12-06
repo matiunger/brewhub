@@ -79,7 +79,7 @@ src/
 Used everywhere. Never use relative paths like `../../../components/ui/button`.
 
 ## Key Conventions
-- **No auth layer.** No user model, no middleware, no sessions. Single-user local app.
+- **No app-level auth.** No user model or sessions. In production, Cloudflare Access does login and `src/proxy.ts` verifies the Access JWT on every request (fails closed if `CF_ACCESS_*` env is missing in production). See `deploy/SETUP.md`.
 - **No tests.** No Jest/Vitest/Playwright configured yet.
 - **Strict TypeScript.** `strict: true`, `isolatedModules: true`.
 - **BeerJSON 1.0 compliance.** Full import/export mapping in `lib/beerjson.ts`.
@@ -87,7 +87,14 @@ Used everywhere. Never use relative paths like `../../../components/ui/button`.
 - FormData Server Actions parse fields manually (`formData.get("name") as string`).
 
 ## Environment
-`.env` sets `DATABASE_URL="file:./dev.db"`. The SQLite DB is committed (`prisma/dev.db`).
+`.env` sets `DATABASE_URL="file:./dev.db"`. The SQLite DB is committed (`prisma/dev.db`) for local dev only.
+Production uses its own `.env` with an absolute path outside the repo (never the committed `dev.db`).
+
+## Wiki & Deploy
+- `wiki/**/*.md` in git is the source of truth. `npm run wiki:sync` (`scripts/sync-wiki.mjs`) upserts files into `WikiPage`.
+- `WikiPage.syncedHash` = sha256 of content at last sync. Content ≠ hash → page was edited in the app (UI/MCP); sync won't overwrite it (exit 2) unless `--force`.
+- `npm run wiki:pull` / `wiki:pull:prod` writes app-edited pages back to `wiki/` for review + commit.
+- `npm run deploy` → ssh to the server and runs `scripts/deploy.sh` (DB backup, pull, build, `prisma db push`, wiki sync, pm2 reload).
 
 ## Adding a New Feature
 1. Update `prisma/schema.prisma` if data model changes, then run `npx prisma generate`.

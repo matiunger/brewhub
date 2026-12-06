@@ -302,6 +302,9 @@ model WikiPage {
   folder    String   @default("") @map("folder")
   title     String
   content   String
+  /// sha256 of `content` at the last file→DB sync (scripts/sync-wiki.mjs).
+  /// If it differs from the current content, the page was edited in the app (UI/MCP).
+  syncedHash String?  @map("synced_hash")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
