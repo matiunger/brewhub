@@ -90,11 +90,33 @@ Used everywhere. Never use relative paths like `../../../components/ui/button`.
 `.env` sets `DATABASE_URL="file:./dev.db"`. The SQLite DB is committed (`prisma/dev.db`) for local dev only.
 Production uses its own `.env` with an absolute path outside the repo (never the committed `dev.db`).
 
-## Wiki & Deploy
-- `wiki/**/*.md` in git is the source of truth. `npm run wiki:sync` (`scripts/sync-wiki.mjs`) upserts files into `WikiPage`.
-- `WikiPage.syncedHash` = sha256 of content at last sync. Content ≠ hash → page was edited in the app (UI/MCP); sync won't overwrite it (exit 2) unless `--force`.
-- `npm run wiki:pull` / `wiki:pull:prod` writes app-edited pages back to `wiki/` for review + commit.
-- Deploy = push to `main` → `.github/workflows/deploy.yml` (Tailscale + rsync to `/var/www/brewhub/prod`) → `scripts/deploy.sh` on the server (DB backup, build, `prisma db push`, wiki sync, pm2 via `ecosystem.config.js`).
+## Production & Workflow
+BrewHub is live at **https://brewhub.poinglabs.com**, private to the owner. Full setup: `deploy/SETUP.md`.
+
+### Stack
+- Cloudflare (proxied DNS) → **Cloudflare Access** login (app `BrewHub`, policy "Only me") → nginx on the VPS (`ssh mungervps`, user `deployer`) → `next start` on `127.0.0.1:3004` (pm2 `brewhub`, `ecosystem.config.js`).
+- `src/proxy.ts` verifies the Access JWT on every request (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_EMAILS` in the server `.env`). nginx only accepts Cloudflare IPs (`snippets/cloudflare-only.conf`).
+- A second Access app `BrewHub ACME` bypasses `/.well-known/acme-challenge/*` so certbot renewals work. Don't remove it.
+- Prod DB: `/home/deployer/brewhub-data/brewhub.db`. Code: `/var/www/brewhub/prod` (rsynced, not a git clone).
+
+### Data: production is the source of truth
+- Batches and inventory are edited in prod (phone/browser). Local `prisma/dev.db` is only a dev copy and goes stale; it is never deployed (excluded from rsync).
+- Fresh local copy of prod: `ssh mungervps 'sqlite3 ~/brewhub-data/brewhub.db ".backup /tmp/brewhub.db"' && scp mungervps:/tmp/brewhub.db prisma/dev.db`.
+- Backups: every deploy writes `~/backups/brewhub/predeploy-*.db` (last 10).
+
+### Deploy
+- **Pushing to `main` deploys** → `.github/workflows/deploy.yml` (Tailscale + rsync) → `scripts/deploy.sh` on the server: DB backup, `npm ci`, `prisma db push`, build (shared build lock with the other apps), wiki sync, pm2 restart.
+- Agents: **never push to `main` without the user's OK**, since a push is a production deploy. Don't change anything on the VPS without explicit approval.
+- Schema changes must be additive (new nullable/defaulted columns). `prisma db push` without `--accept-data-loss` aborts the deploy on destructive changes, before the restart.
+- GitHub secrets: `SERVER_IP` (VPS Tailscale IP), `SERVER_USER`, `SSH_PRIVATE_KEY`, `TAILSCALE_OAUTH_CLIENT_ID/SECRET` (one Tailscale OAuth client shared by all the owner's deploy repos).
+
+### Wiki: git is the source of truth
+- Edit `wiki/**/*.md` locally (with Claude, `/sync-wiki`, `pdf-to-wiki`) → commit → push → the deploy syncs files into the prod DB.
+- `npm run wiki:sync` (`scripts/sync-wiki.mjs`, flags `--dry-run`, `--force`, `--prune`) upserts files into `WikiPage`.
+- `WikiPage.syncedHash` = sha256 of content at last sync. Content ≠ hash → edited in the app (UI/MCP); sync won't overwrite it (exit 2) unless `--force`.
+- Edits made in the prod app: `npm run wiki:pull:prod` → review `git diff wiki/` → commit → push. (`npm run wiki:pull` does the same for the local DB.)
+- Deleting a page in the app doesn't stick: the next deploy recreates it from the file. Delete the file and run sync with `--prune` instead.
+- Wiki images are served from `wiki/` on disk (`api/wiki-images`), so they ship with the code.
 
 ## Adding a New Feature
 1. Update `prisma/schema.prisma` if data model changes, then run `npx prisma generate`.
