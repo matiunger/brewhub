@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+// Logo images use `unoptimized`: the /_next/image optimizer fetches the file server-side
+// without the Cloudflare Access token, so src/proxy.ts rejects it (403) in production.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -166,7 +168,7 @@ export function Sidebar() {
         <Menu className="h-5 w-5" />
       </button>
       <Link href="/" aria-label="Munger Brewing — Batches" className="absolute left-1/2 -translate-x-1/2">
-        <Image src="/munger-logo.png" alt="Munger Brewing" width={560} height={187} priority className="h-8 w-auto" />
+        <Image unoptimized src="/munger-logo.png" alt="Munger Brewing" width={560} height={187} priority className="h-8 w-auto" />
       </Link>
     </header>
 
@@ -193,12 +195,12 @@ export function Sidebar() {
       <div className={cn("h-14 flex items-center border-b gap-2", collapsed ? "justify-center px-3" : "px-3")}>
         {collapsed ? (
           <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar" className="shrink-0">
-            <Image src="/munger-mark.png" alt="Munger Brewing" width={114} height={125} className="h-6 w-auto" />
+            <Image unoptimized src="/munger-mark.png" alt="Munger Brewing" width={114} height={125} className="h-6 w-auto" />
           </button>
         ) : (
           <>
             <Link href="/" aria-label="Munger Brewing — Batches" className="hidden flex-1 md:block">
-              <Image src="/munger-logo.png" alt="Munger Brewing" width={560} height={187} priority className="h-9 w-auto" />
+              <Image unoptimized src="/munger-logo.png" alt="Munger Brewing" width={560} height={187} priority className="h-9 w-auto" />
             </Link>
             <button
               onClick={() => setCollapsed(true)}
