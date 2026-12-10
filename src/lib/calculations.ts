@@ -142,13 +142,35 @@ export function calculateSrm(
   return mcu > 0 ? 1.4922 * Math.pow(mcu, 0.6859) : null;
 }
 
+// --- Cylinder (pot) and keg volume ---
+
+/** Volume (L) of liquid in a cylindrical pot. */
+export function cylinderVolumeL(diameterCm: number, heightCm: number): number {
+  return (Math.PI * Math.pow(diameterCm / 2, 2) * heightCm) / 1000;
+}
+
+/** Liquid height (cm) in a cylindrical pot for a given volume. */
+export function cylinderHeightCm(diameterCm: number, volumeL: number): number {
+  return (volumeL * 1000) / (Math.PI * Math.pow(diameterCm / 2, 2));
+}
+
+/** Liquid volume (L) in a keg from total and tare weight (g) and density (g/L, water = 1000). */
+export function kegVolumeL(totalWeightG: number, tareWeightG: number, densityGL: number): number {
+  return (totalWeightG - tareWeightG) / densityGL;
+}
+
+/** Total keg weight (g) for a given liquid volume (L) and density (g/L). */
+export function kegTotalWeightG(volumeL: number, tareWeightG: number, densityGL: number): number {
+  return tareWeightG + volumeL * densityGL;
+}
+
 /** Volume (L) of a boil log entry: from liquid height and pot diameter if known, else the stored volume. */
 export function boilEntryVolumeL(
   entry: { heightCm: number | null; volumeL: number | null },
   potDiameterCm: number | null | undefined
 ): number | null {
   if (potDiameterCm != null && potDiameterCm > 0 && entry.heightCm != null && entry.heightCm > 0) {
-    return (Math.PI * Math.pow(potDiameterCm / 2, 2) * entry.heightCm) / 1000;
+    return cylinderVolumeL(potDiameterCm, entry.heightCm);
   }
   return entry.volumeL ?? null;
 }

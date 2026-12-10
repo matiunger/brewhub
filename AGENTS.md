@@ -54,10 +54,12 @@ src/
     batches/[id]/    # Batch detail (Server Actions)
     inventory/*/     # Inventory pages (Server Component + client table)
     wiki/            # Wiki reader & editor
+    tools/           # Brewing utilities (pot/keg volume, bubble counter); replaced the old brew-apps site
   components/
     ui/              # shadcn/ui primitives (Button, Dialog, Table, etc.)
     inventory/       # Inventory table components (client)
     wiki/            # Wiki components
+    tools/           # Tool UIs (client) + shared bits, sidebar list in tool-items.ts
   lib/
     db.ts            # Prisma singleton
     utils.ts         # cn() = clsx + tailwind-merge

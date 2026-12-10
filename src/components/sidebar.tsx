@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { toolItems } from "@/components/tools/tool-items";
 import { Plus, Wrench, Wheat, Hop, FlaskConical, Droplets, Barrel, FileText, ChevronLeft, ChevronRight, Home, Search, Menu, X } from "lucide-react";
 
 interface WikiPage {
@@ -256,6 +257,36 @@ export function Sidebar() {
           {collapsed && <div className="border-t mx-2 mb-2" />}
           <div className="space-y-1">
             {inventoryItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={collapsed ? item.label : undefined}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors",
+                  collapsed && "justify-center px-2",
+                  pathname === item.href
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <item.icon className="w-4 h-4 shrink-0" />
+                {!collapsed && item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6">
+          {!collapsed && (
+            <div className="px-3 mb-2">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                Tools
+              </h3>
+            </div>
+          )}
+          {collapsed && <div className="border-t mx-2 mb-2" />}
+          <div className="space-y-1">
+            {toolItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
